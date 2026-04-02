@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.name }} — Viewer{% endblock %}
+{% block main_class %}viewer-main{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'js/pdfjs/pdf_viewer.css' %}">
+<link rel="stylesheet" href="{% static 'css/viewer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="viewer-page">
+
+  <!-- Toolbar -->
+  <div class="viewer-toolbar">
+    <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-secondary">← Back</a>
+    <span class="toolbar-title">{{ project.name }}</span>
+
+    <div class="toolbar-group">
+      <button id="btn-prev" class="btn btn-sm btn-secondary" title="Previous page">&#8592;</button>
+      <span class="page-indicator">
+        Page <span id="page-num">1</span> / <span id="page-total">?</span>
+      </span>
+      <button id="btn-next" class="btn btn-sm btn-secondary" title="Next page">&#8594;</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button id="btn-zoom-out" class="btn btn-sm btn-secondary" title="Zoom out">&#8722;</button>
+      <button id="btn-zoom-in"  class="btn btn-sm btn-secondary" title="Zoom in">&#43;</button>
+    </div>
+
+    <div class="toolbar-group mode-buttons">
+      <button id="btn-mode-text" class="btn btn-sm btn-secondary" title="Annotate selected text">
+        &#128712; Text
+      </button>
+      <button id="btn-mode-rect" class="btn btn-sm btn-secondary" title="Draw rectangle annotation">
+        &#9633; Region
+      </button>
+      <button id="btn-mode-cancel" class="btn btn-sm btn-danger" style="display:none" title="Cancel (Esc)">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Main viewer area -->
+  <div class="viewer-body">
+
+    <!-- Canvas wrapper with stacked layers -->
+    <div class="viewer-canvas-area">
+      <div id="pdf-loading" class="pdf-loading">
+        <div class="pdf-spinner"></div>
+        <span>Loading PDF…</span>
+      </div>
+      <div id="viewer-container" style="display:none">
+        <canvas id="pdf-canvas"></canvas>
+        <div id="pdf-text-layer" class="textLayer"></div>
+        <div id="annotation-overlay"></div>
+        <div id="draw-surface"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="annotation-sidebar" class="viewer-sidebar">
+      <h3 class="sidebar-title">Annotations — page <span class="sidebar-page-num">1</span></h3>
+
+      <div id="annotation-list" class="annotation-list">
+        <p class="annot-empty">No annotations on this page.</p>
+      </div>
+
+      <!-- New annotation form (hidden until a selection / rect is drawn) -->
+      <div id="annotation-form-wrap" class="annotation-form-wrap" style="display:none">
+        <h4 id="annot-form-title" class="annot-form-title">New Annotation</h4>
+        <div id="annot-preview" class="annot-preview"></div>
+        <textarea id="annot-comment" class="annot-comment" rows="4"
+                  placeholder="Add a comment…"></textarea>
+        <div class="annot-form-actions">
+          <button id="btn-annot-submit" class="btn btn-sm btn-primary">Save</button>
+          <button id="btn-annot-cancel" class="btn btn-sm btn-secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- .viewer-body -->
+</div><!-- .viewer-page -->
+
+<!-- Pass Django context to JS -->
+<script>
+  window.APP_CONFIG = {
+    pdfUrl:         "{{ project.pdf_file.url }}",
+    projectId:      {{ project.pk }},
+    csrfToken:      "{{ csrf_token }}",
+    annotationsUrl: "{% url 'annotation_list' project.pk %}",
+    createUrl:      "{% url 'annotation_create' project.pk %}",
+    deleteBaseUrl:  "{% url 'annotation_delete' project.pk 1 %}".replace(/\/1\/delete\/$/, '/'),
+    workerSrc:      "{% static 'js/pdfjs/pdf.worker.min.mjs' %}",
+    currentUser:    "{{ request.user.username }}",
+    isOwner:        {% if membership.role == 'owner' %}true{% else %}false{% endif %},
+  };
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/viewer.js' %}"></script>
+{% endblock %}

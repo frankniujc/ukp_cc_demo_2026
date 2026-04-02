@@ -1,0 +1,340 @@
+/* ── Viewer layout ────────────────────────────────────────────────────────── */
+.viewer-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 52px);   /* full height minus navbar */
+  overflow: hidden;
+}
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.toolbar-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #1e293b;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.page-indicator {
+  font-size: 0.85rem;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.btn-active {
+  background: #2563eb !important;
+  color: #fff !important;
+  border-color: #2563eb !important;
+}
+
+.viewer-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── Canvas area ──────────────────────────────────────────────────────────── */
+.viewer-canvas-area {
+  flex: 1;
+  overflow: auto;
+  background: #525659;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.5rem;
+}
+
+#viewer-container {
+  position: relative;
+  display: inline-block;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  line-height: 0;
+}
+
+#pdf-canvas {
+  display: block;
+}
+
+#pdf-text-layer,
+#annotation-overlay,
+#draw-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Text layer: invisible spans for text selection — sits above canvas */
+#pdf-text-layer {
+  pointer-events: none;
+  z-index: 2 !important;   /* override pdf_viewer.css z-index:0 */
+}
+
+/* Enable pointer events on text layer only in text-select mode */
+#pdf-text-layer.text-select-active {
+  pointer-events: all;
+  cursor: text;
+}
+
+/* Annotation overlay: sits above text layer */
+#annotation-overlay {
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Allow click through to individual overlay children */
+#annotation-overlay > * {
+  pointer-events: all;
+}
+
+/* Draw surface: topmost layer, captures mouse only in rect-draw mode */
+#draw-surface {
+  display: none;
+  cursor: crosshair;
+  z-index: 4;
+}
+
+/* ── Annotation overlay elements ─────────────────────────────────────────── */
+.annot-rect {
+  position: absolute;
+  border: 2px solid rgba(37, 99, 235, 0.85);
+  background: rgba(37, 99, 235, 0.08);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.annot-rect:hover {
+  background: rgba(37, 99, 235, 0.18);
+}
+
+.annot-highlight {
+  position: absolute;
+  background: rgba(251, 191, 36, 0.45);
+  cursor: pointer;
+  mix-blend-mode: multiply;
+  transition: background 0.15s;
+}
+
+.annot-highlight:hover {
+  background: rgba(251, 191, 36, 0.65);
+}
+
+/* Live rect preview while drawing */
+.rect-preview {
+  position: absolute;
+  border: 2px dashed #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+  pointer-events: none;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────────────────── */
+.viewer-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  background: #fff;
+  border-left: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  padding: 0.75rem 1rem 0.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  flex-shrink: 0;
+}
+
+.annotation-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.annot-empty {
+  color: #9ca3af;
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.annot-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.annot-card-highlight {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.annot-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.annot-type-badge {
+  font-size: 0.75rem;
+  background: #e0e7ff;
+  color: #3730a3;
+  border-radius: 3px;
+  padding: 0.1rem 0.4rem;
+}
+
+.annot-author {
+  font-weight: 600;
+  color: #374151;
+  flex: 1;
+}
+
+.annot-selected-text {
+  font-size: 0.8rem;
+  color: #6b7280;
+  border-left: 3px solid #fbbf24;
+  margin: 0.3rem 0;
+  padding: 0.2rem 0.5rem;
+  background: #fffbeb;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.annot-comment-text {
+  color: #1f2937;
+  margin: 0.3rem 0 0.2rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.annot-date {
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+
+/* ── Annotation form ──────────────────────────────────────────────────────── */
+.annotation-form-wrap {
+  border-top: 2px solid #2563eb;
+  background: #fff;
+  padding: 0.75rem;
+  flex-shrink: 0;
+}
+
+.annot-form-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.4rem;
+}
+
+.annot-preview {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.annot-preview-rect {
+  position: relative;
+  display: block;
+  height: 16px;
+  background: rgba(37,99,235,0.12);
+  border: 1px solid rgba(37,99,235,0.5);
+  border-radius: 2px;
+}
+
+.annot-comment {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.annot-comment:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+}
+
+.annot-form-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+/* ── Loading state ────────────────────────────────────────────────────────── */
+.pdf-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  padding: 4rem;
+}
+
+.pdf-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #334155;
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Disabled nav buttons ─────────────────────────────────────────────────── */
+.viewer-toolbar .btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Errors ───────────────────────────────────────────────────────────────── */
+.viewer-error {
+  color: #dc2626;
+  background: #fee2e2;
+  padding: 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/* ── Override main-content padding/max-width for viewer ──────────────────── */
+.viewer-main {
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} — PDF Annotate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ project.name }}</h1>
+  <div class="header-actions">
+    <a href="{% url 'viewer' project.pk %}" class="btn btn-primary">Open Viewer</a>
+    {% if membership.role == 'owner' %}
+      <a href="{% url 'project_settings' project.pk %}" class="btn btn-secondary">Settings</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if project.description %}
+  <p class="project-desc">{{ project.description }}</p>
+{% endif %}
+
+<div class="detail-grid">
+  <section class="detail-section">
+    <h2>PDF</h2>
+    <p>{{ project.pdf_filename }}</p>
+  </section>
+
+  <section class="detail-section">
+    <h2>Members</h2>
+    <ul class="member-list">
+      {% for m in members %}
+        <li>
+          {{ m.user.username }}
+          <span class="role-badge role-{{ m.role }}">{{ m.role }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="detail-section">
+    <h2>Export Annotations</h2>
+    <a href="{% url 'export_json' project.pk %}" class="btn btn-sm">Download JSON</a>
+    <a href="{% url 'export_csv' project.pk %}" class="btn btn-sm">Download CSV</a>
+  </section>
+</div>
+
+{% if membership.role == 'owner' %}
+  <div class="danger-zone">
+    <h2>Danger Zone</h2>
+    <form method="post" action="{% url 'project_delete' project.pk %}"
+          onsubmit="return confirm('Delete this project and all its annotations?')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Delete Project</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

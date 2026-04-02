@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Settings — {{ project.name }} — PDF Annotate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Settings: {{ project.name }}</h1>
+  <a href="{% url 'project_detail' project.pk %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="settings-grid">
+
+  <section class="settings-section">
+    <h2>Edit Project</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit">
+      {% for field in edit_form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <ul class="field-errors">
+              {% for error in field.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </section>
+
+  <section class="settings-section">
+    <h2>Members</h2>
+    <ul class="member-list">
+      {% for m in members %}
+        <li class="member-item">
+          <span>{{ m.user.username }} <span class="role-badge role-{{ m.role }}">{{ m.role }}</span></span>
+          {% if m.role != 'owner' %}
+            <form method="post" action="{% url 'remove_member' project.pk m.user.pk %}"
+                  onsubmit="return confirm('Remove {{ m.user.username }} from this project?')"
+                  style="display:inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+
+    <h3>Invite Member</h3>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="invite">
+      <div class="form-group">
+        <label for="{{ invite_form.username.id_for_label }}">{{ invite_form.username.label }}</label>
+        {{ invite_form.username }}
+        {% if invite_form.username.errors %}
+          <ul class="field-errors">
+            {% for error in invite_form.username.errors %}<li>{{ error }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary">Invite</button>
+    </form>
+  </section>
+
+</div>
+{% endblock %}

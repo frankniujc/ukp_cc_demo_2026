@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Projects — PDF Annotate{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Projects</h1>
+  <a href="{% url 'project_create' %}" class="btn btn-primary">+ New Project</a>
+</div>
+
+{% if projects %}
+  <div class="project-list">
+    {% for project in projects %}
+      <div class="project-card">
+        <div class="project-card-body">
+          <h2 class="project-name">
+            <a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a>
+          </h2>
+          {% if project.description %}
+            <p class="project-desc">{{ project.description }}</p>
+          {% endif %}
+          <small class="project-meta">
+            Uploaded: {{ project.pdf_filename }} &nbsp;|&nbsp;
+            Created: {{ project.created_at|date:"Y-m-d" }}
+          </small>
+        </div>
+        <div class="project-card-actions">
+          <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm">View</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-state">No projects yet. <a href="{% url 'project_create' %}">Create one</a>.</p>
+{% endif %}
+{% endblock %}
